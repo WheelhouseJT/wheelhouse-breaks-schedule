@@ -363,7 +363,7 @@
     <h2 id="modalTitle">Add session</h2>
     <div class="modal-sub" id="modalSub"></div>
     <div style="margin-bottom:14px;"><span class="platform-badge" id="modalPlatformBadge"></span></div>
-    <div class="field" id="whatnotAccountField" style="display:none"><label for="whatnotAccount">Whatnot account</label><select id="whatnotAccount"><option value="wheelhousecards">Wheelhouse Cards (@wheelhousecards)</option><option value="wheelhousebreaks">Wheelhouse Breaks (@wheelhousebreaks)</option></select></div>
+    <div class="field" id="whatnotAccountField" style="display:none"><label for="whatnotAccount">Whatnot account</label><select id="whatnotAccount"><option value="wheelhousecards">Wheelhouse Cards (@wheelhousecards)</option><option value="wheelhousebreaks">Wheelhouse Breaks (@wheelhousebreaks)</option><option value="wheelhousebeyond">Wheelhouse Beyond (@wheelhousebeyond)</option></select></div>
 
     <label class="flag-check">
       <input type="checkbox" id="f-flagged">
@@ -510,6 +510,16 @@
   const PLATFORMS = [ { id: 'whatnot', label: 'Whatnot' }, { id: 'fanatics', label: 'Fanatics Live' } ];
   // These are account identifiers only. The passwords are stored securely by
   // Firebase Authentication and never appear in this webpage's source code.
+  const WHATNOT_ACCOUNTS = {
+    wheelhousecards: 'Wheelhouse Cards',
+    wheelhousebreaks: 'Wheelhouse Breaks',
+    wheelhousebeyond: 'Wheelhouse Beyond',
+  };
+
+  function getWhatnotAccount(account) {
+    return Object.hasOwn(WHATNOT_ACCOUNTS, account) ? account : 'wheelhousecards';
+  }
+
   const STAFF_AUTH_EMAIL = 'staff@wheelhousecards.com';
   const EDITOR_AUTH_EMAIL = 'editor@wheelhousecards.com';
   const DEFAULT_COLORS = { whatnot: '#FFD400', fanatics: '#245F9B' };
@@ -837,11 +847,12 @@
       const time = sessionTimeLabel(shift ? shift.label : session.shift, session);
       const products = (session.products || []).filter(p => p.name).map(p => escapeHtml(p.name)).join(' + ') || 'Break details coming soon';
       const breakers = [session.worker1, session.worker2].filter(Boolean).map(escapeHtml).join(' & ') || 'Breaker to be announced';
-      const platform = session.platform === 'fanatics' ? 'Fanatics Live' : (session.whatnotAccount === 'wheelhousebreaks' ? 'Whatnot · Wheelhouse Breaks' : 'Whatnot · Wheelhouse Cards');
+      const whatnotAccount = getWhatnotAccount(session.whatnotAccount);
+      const platform = session.platform === 'fanatics' ? 'Fanatics Live' : 'Whatnot · ' + WHATNOT_ACCOUNTS[whatnotAccount];
       const platformClass = session.platform === 'fanatics' ? 'fanatics' : 'whatnot';
       const platformUrl = session.platform === 'fanatics'
         ? 'https://www.fanatics.live/shops/wheelhouse-breaks'
-        : (session.whatnotAccount === 'wheelhousebreaks' ? 'https://www.whatnot.com/user/wheelhousebreaks' : 'https://www.whatnot.com/user/wheelhousecards');
+        : 'https://www.whatnot.com/user/' + whatnotAccount;
       return `<a class="public-event" href="${platformUrl}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${products} on ${platform}">
         <div class="public-time">${escapeHtml(time)}</div>
         <div><div class="public-products">${products}</div><div class="public-breaker">with ${breakers}</div></div>
@@ -1279,7 +1290,7 @@
     document.getElementById('modalSub').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     document.getElementById('modalTitle').textContent = session ? 'Edit session' : 'Add session';
     document.getElementById('whatnotAccountField').style.display = editingPlatform === 'whatnot' ? 'block' : 'none';
-    document.getElementById('whatnotAccount').value = session?.whatnotAccount === 'wheelhousebreaks' ? 'wheelhousebreaks' : 'wheelhousecards';
+    document.getElementById('whatnotAccount').value = getWhatnotAccount(session?.whatnotAccount);
     const platformLabel = PLATFORMS.find(p => p.id === editingPlatform).label;
     const badge = document.getElementById('modalPlatformBadge');
     badge.textContent = platformLabel;
